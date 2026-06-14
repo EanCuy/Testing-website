@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GamePrice — Game Price Comparison</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand"><i class="ti ti-device-gamepad-2"></i>GamePrice</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('games')" id="tab-games"><i class="ti ti-database"></i> Game DB</button>
+    <button class="nav-tab" onclick="showPage('wishlist')" id="tab-wishlist"><i class="ti ti-heart"></i> Wishlist</button>
+    <button class="nav-tab" onclick="showPage('alerts')" id="tab-alerts"><i class="ti ti-bell"></i> Price Alerts</button>
+    <button class="nav-tab" onclick="showPage('reviews')" id="tab-reviews"><i class="ti ti-star"></i> Reviews</button>
+  </div>
+  <div class="nav-user"><div class="avatar">AD</div> Admin</div>
+</nav>
+
+<!-- GAMES PAGE -->
+<div id="page-games" class="page active">
+  <div class="page-header">
+    <span class="page-title">Game Database Management</span>
+    <button class="btn btn-primary btn-sm" onclick="openModal('game-add')"><i class="ti ti-plus"></i> Add Game</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><div class="num" id="g-total">5</div><div class="lbl">Total Games</div></div>
+    <div class="stat"><div class="num" id="g-pc">3</div><div class="lbl">PC Titles</div></div>
+    <div class="stat"><div class="num" id="g-ps">2</div><div class="lbl">Console Titles</div></div>
+    <div class="stat"><div class="num" id="g-genres">4</div><div class="lbl">Genres</div></div>
+  </div>
+  <div class="search-bar">
+    <input type="text" placeholder="Search by game name..." id="game-search" oninput="filterGames()">
+    <select onchange="filterGames()" id="game-genre-filter">
+      <option value="">All genres</option>
+      <option>Action</option><option>RPG</option><option>Strategy</option><option>Sports</option><option>Adventure</option>
+    </select>
+  </div>
+  <div class="card">
+    <table id="games-table">
+      <thead><tr><th>Game</th><th>Genre</th><th>Developer</th><th>Platform</th><th>Release</th><th>Status</th><th style="width:160px">Actions</th></tr></thead>
+      <tbody id="games-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- WISHLIST PAGE -->
+<div id="page-wishlist" class="page">
+  <div class="page-header">
+    <span class="page-title">My Wishlist</span>
+    <button class="btn btn-primary btn-sm" onclick="openModal('wish-add')"><i class="ti ti-plus"></i> Add Game</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Game</th><th>Platform</th><th>Current Price</th><th>Alert Price</th><th>Alert</th><th style="width:180px">Actions</th></tr></thead>
+      <tbody id="wish-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ALERTS PAGE -->
+<div id="page-alerts" class="page">
+  <div class="page-header">
+    <span class="page-title">Price Alert Management</span>
+    <button class="btn btn-primary btn-sm" onclick="openModal('alert-add')"><i class="ti ti-plus"></i> Create Alert</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Game</th><th>Platform</th><th>Target Price</th><th>Notify via</th><th>Status</th><th style="width:110px">Actions</th></tr></thead>
+      <tbody id="alerts-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- REVIEWS PAGE -->
+<div id="page-reviews" class="page">
+  <div class="page-header">
+    <span class="page-title">User Reviews &amp; Ratings</span>
+    <button class="btn btn-primary btn-sm" onclick="openModal('review-add')"><i class="ti ti-plus"></i> Write Review</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Game</th><th>Rating</th><th>Title</th><th>Review</th><th>By</th><th style="width:110px">Actions</th></tr></thead>
+      <tbody id="reviews-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Add Game -->
+<div class="modal-bg" id="modal-game-add">
+  <div class="modal">
+    <h3><i class="ti ti-plus"></i> Add New Game</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Game Name *</label><input id="g-name" placeholder="e.g. Elden Ring"></div>
+      <div class="form-group"><label>Genre</label><select id="g-genre"><option>Action</option><option>RPG</option><option>Strategy</option><option>Sports</option><option>Adventure</option></select></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="g-desc" placeholder="Short description (max 500 chars)" maxlength="500"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Developer</label><input id="g-dev" placeholder="e.g. FromSoftware"></div>
+      <div class="form-group"><label>Release Date</label><input id="g-date" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Platform</label><select id="g-platform"><option>PC</option><option>PlayStation 5</option><option>Xbox</option><option>Nintendo Switch</option></select></div>
+      <div class="form-group"><label>Image URL</label><input id="g-img" placeholder="https://..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('game-add')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addGame()"><i class="ti ti-check"></i> Add Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Game -->
+<div class="modal-bg" id="modal-game-edit">
+  <div class="modal">
+    <h3><i class="ti ti-edit"></i> Edit Game</h3>
+    <input type="hidden" id="eg-idx">
+    <div class="form-row">
+      <div class="form-group"><label>Game Name *</label><input id="eg-name"></div>
+      <div class="form-group"><label>Genre</label><select id="eg-genre"><option>Action</option><option>RPG</option><option>Strategy</option><option>Sports</option><option>Adventure</option></select></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="eg-desc"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Developer</label><input id="eg-dev"></div>
+      <div class="form-group"><label>Release Date</label><input id="eg-date" type="date"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Platform</label><select id="eg-platform"><option>PC</option><option>PlayStation 5</option><option>Xbox</option><option>Nintendo Switch</option></select></div>
+      <div class="form-group"><label>Image URL</label><input id="eg-img"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('game-edit')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveGame()"><i class="ti ti-check"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Wishlist -->
+<div class="modal-bg" id="modal-wish-add">
+  <div class="modal">
+    <h3><i class="ti ti-heart"></i> Add to Wishlist</h3>
+    <div class="form-group"><label>Select Game *</label><select id="w-game"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Platform</label><select id="w-platform"><option>PC</option><option>PlayStation 5</option><option>Xbox</option><option>Nintendo Switch</option></select></div>
+      <div class="form-group"><label>Alert Price ($)</label><input id="w-price" type="number" placeholder="e.g. 29.99" min="0" step="0.01"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('wish-add')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addWish()"><i class="ti ti-heart"></i> Add to Wishlist</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Alert -->
+<div class="modal-bg" id="modal-alert-add">
+  <div class="modal">
+    <h3><i class="ti ti-bell"></i> Create Price Alert</h3>
+    <div class="form-group"><label>Select Game *</label><select id="a-game"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Platform *</label><select id="a-platform"><option>PC</option><option>PlayStation 5</option><option>Xbox</option><option>Nintendo Switch</option></select></div>
+      <div class="form-group"><label>Target Price ($) *</label><input id="a-price" type="number" placeholder="e.g. 19.99" min="0.01" step="0.01"></div>
+    </div>
+    <div class="form-group"><label>Notify via</label><select id="a-notify"><option>Email</option><option>SMS</option><option>Push Notification</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('alert-add')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addAlert()"><i class="ti ti-bell"></i> Create Alert</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Review -->
+<div class="modal-bg" id="modal-review-add">
+  <div class="modal">
+    <h3><i class="ti ti-star"></i> Write a Review</h3>
+    <div class="form-group"><label>Select Game *</label><select id="rv-game"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Rating (1–5) *</label><select id="rv-rating"><option value="">-- select --</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="form-group"><label>Title *</label><input id="rv-title" placeholder="Review headline"></div>
+    </div>
+    <div class="form-group"><label>Review *</label><textarea id="rv-text" placeholder="Share your experience... (max 1000 chars)" maxlength="1000"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('review-add')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addReview()"><i class="ti ti-send"></i> Submit Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Review -->
+<div class="modal-bg" id="modal-review-edit">
+  <div class="modal">
+    <h3><i class="ti ti-edit"></i> Edit Review</h3>
+    <input type="hidden" id="erv-idx">
+    <div class="form-row">
+      <div class="form-group"><label>Rating (1–5)</label><select id="erv-rating"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div class="form-group"><label>Title</label><input id="erv-title"></div>
+    </div>
+    <div class="form-group"><label>Review</label><textarea id="erv-text"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('review-edit')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveReview()"><i class="ti ti-check"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Alert -->
+<div class="modal-bg" id="modal-alert-edit">
+  <div class="modal">
+    <h3><i class="ti ti-edit"></i> Edit Price Alert</h3>
+    <input type="hidden" id="ea-idx">
+    <div class="form-row">
+      <div class="form-group"><label>Target Price ($)</label><input id="ea-price" type="number" min="0.01" step="0.01"></div>
+      <div class="form-group"><label>Platform</label><select id="ea-platform"><option>PC</option><option>PlayStation 5</option><option>Xbox</option><option>Nintendo Switch</option></select></div>
+    </div>
+    <div class="form-group"><label>Notify via</label><select id="ea-notify"><option>Email</option><option>SMS</option><option>Push Notification</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('alert-edit')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveAlert()"><i class="ti ti-check"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-bg" id="modal-confirm">
+  <div class="modal" style="max-width:340px">
+    <div class="confirm-modal">
+      <i class="ti ti-alert-triangle"></i>
+      <p style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:6px" id="confirm-title">Delete item?</p>
+      <p id="confirm-msg">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" onclick="closeModal('confirm')">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="confirm-ok"><i class="ti ti-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Compare Prices Modal -->
+<div class="modal-bg" id="modal-compare">
+  <div class="modal">
+    <h3><i class="ti ti-currency-dollar"></i> Compare Prices</h3>
+    <div class="small" id="cmp-meta"></div>
+    <table class="compare-grid" id="cmp-table">
+      <thead>
+        <tr><th>Store</th><th>Price</th><th>Discount</th><th>Region</th><th>Link</th></tr>
+      </thead>
+      <tbody id="cmp-tbody"></tbody>
+    </table>
+    <div class="modal-footer" style="justify-content:space-between">
+      <div class="small" id="cmp-updated"></div>
+      <div>
+        <button class="btn btn-sm" onclick="refreshPrices()"><i class="ti ti-refresh"></i> Refresh</button>
+        <button class="btn btn-sm" onclick="closeModal('compare')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i> <span id="toast-msg"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
